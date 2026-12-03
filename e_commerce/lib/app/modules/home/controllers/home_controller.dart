@@ -1,10 +1,10 @@
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
+import 'package:e_commerce/app/data/models/product_model.dart';
+import 'package:e_commerce/app/modules/cart/controllers/cart_controller.dart';
 import 'package:e_commerce/app/routes/app_pages.dart';
 
 class HomeController extends GetxController {
-  final cartCount = 0.obs;
   final selectedCategory = 'Semua'.obs;
   final favoriteIds = <String>{}.obs;
 
@@ -17,87 +17,94 @@ class HomeController extends GetxController {
     'Casual',
   ];
 
-  final List<Map<String, dynamic>> products = const [
-    {
-      'id': '1',
-      'name': 'Nike Air Jordan 1 Retro High',
-      'category': 'Basketball',
-      'price': 2499000,
-      'rating': 4.9,
-      'imageUrl':
+  final List<ProductModel> products = const [
+    ProductModel(
+      id: '1',
+      name: 'Nike Air Jordan 1 Retro High',
+      category: 'Basketball',
+      price: 2499000,
+      rating: 4.9,
+      reviewCount: 214,
+      imageUrl:
           'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=500&q=80',
-      'description':
+      description:
           'Sneakers basket ikonik dengan siluet tinggi, bantalan empuk, dan material kulit premium yang nyaman dipakai seharian.',
-    },
-    {
-      'id': '2',
-      'name': 'Nike Air Force 1 07 Triple White',
-      'category': 'Lifestyle',
-      'price': 1549000,
-      'rating': 4.8,
-      'imageUrl':
+    ),
+    ProductModel(
+      id: '2',
+      name: 'Nike Air Force 1 07 Triple White',
+      category: 'Lifestyle',
+      price: 1549000,
+      rating: 4.8,
+      reviewCount: 187,
+      imageUrl:
           'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=500&q=80',
-      'description':
+      description:
           'Sneakers serba putih yang bersih dan serbaguna, cocok dipadukan dengan outfit santai maupun semi formal.',
-    },
-    {
-      'id': '3',
-      'name': 'Adidas Ultraboost Light Running',
-      'category': 'Running',
-      'price': 2899000,
-      'rating': 4.7,
-      'imageUrl':
+    ),
+    ProductModel(
+      id: '3',
+      name: 'Adidas Ultraboost Light Running',
+      category: 'Running',
+      price: 2899000,
+      rating: 4.7,
+      reviewCount: 152,
+      imageUrl:
           'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=500&q=80',
-      'description':
+      description:
           'Sepatu lari ringan dengan sol responsif dan upper rajut yang menjaga sirkulasi udara selama berlari jauh.',
-    },
-    {
-      'id': '4',
-      'name': 'Puma Suede Classic XXI Black',
-      'category': 'Casual',
-      'price': 1099000,
-      'rating': 4.6,
-      'imageUrl':
+    ),
+    ProductModel(
+      id: '4',
+      name: 'Puma Suede Classic XXI Black',
+      category: 'Casual',
+      price: 1099000,
+      rating: 4.6,
+      reviewCount: 96,
+      imageUrl:
           'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=500&q=80',
-      'description':
+      description:
           'Sepatu kasual berbahan suede lembut dengan gaya klasik yang tidak pernah ketinggalan zaman.',
-    },
-    {
-      'id': '5',
-      'name': 'New Balance 574 Core Grey',
-      'category': 'Lifestyle',
-      'price': 1499000,
-      'rating': 4.8,
-      'imageUrl':
+    ),
+    ProductModel(
+      id: '5',
+      name: 'New Balance 574 Core Grey',
+      category: 'Lifestyle',
+      price: 1499000,
+      rating: 4.8,
+      reviewCount: 133,
+      imageUrl:
           'https://images.unsplash.com/photo-1539185441755-769473a23570?w=500&q=80',
-      'description':
+      description:
           'Sneakers retro dengan bantalan ENCAP yang stabil dan nyaman untuk aktivitas harian di kota.',
-    },
-    {
-      'id': '6',
-      'name': 'Vans Old Skool Classic Skate',
-      'category': 'Skate',
-      'price': 999000,
-      'rating': 4.7,
-      'imageUrl':
+    ),
+    ProductModel(
+      id: '6',
+      name: 'Vans Old Skool Classic Skate',
+      category: 'Skate',
+      price: 999000,
+      rating: 4.7,
+      reviewCount: 121,
+      imageUrl:
           'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500&q=80',
-      'description':
+      description:
           'Sepatu skate legendaris dengan sol waffle yang kuat menahan gesekan dan tetap nyaman dipakai.',
-    },
+    ),
   ];
 
-  static final NumberFormat _rupiah = NumberFormat.currency(
-    locale: 'id_ID',
-    symbol: 'Rp ',
-    decimalDigits: 0,
-  );
+  CartController get cartController {
+    if (Get.isRegistered<CartController>()) {
+      return Get.find<CartController>();
+    }
+    return Get.put(CartController());
+  }
 
-  static String formatRupiah(num value) => _rupiah.format(value);
+  int get cartCount => cartController.totalItemCount;
 
-  List<Map<String, dynamic>> get filteredProducts {
+  List<ProductModel> get filteredProducts {
     final category = selectedCategory.value;
     if (category == 'Semua') return products;
-    return products.where((p) => p['category'] == category).toList();
+    return products.where((p) => p.category == category).toList();
   }
 
   void changeCategory(String category) {
@@ -114,11 +121,11 @@ class HomeController extends GetxController {
     }
   }
 
-  void addToCart(Map<String, dynamic> product, {int quantity = 1}) {
-    cartCount.value += quantity;
+  void addToCart(ProductModel product) {
+    cartController.addItem(product);
   }
 
-  void openDetail(Map<String, dynamic> product) {
+  void openDetail(ProductModel product) {
     Get.toNamed(Routes.DETAIL, arguments: product);
   }
 }

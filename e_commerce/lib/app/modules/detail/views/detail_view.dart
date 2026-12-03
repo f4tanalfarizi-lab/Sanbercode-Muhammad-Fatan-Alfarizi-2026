@@ -10,7 +10,7 @@ class DetailView extends GetView<DetailController> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final product = controller.product;
+    final product = controller.product.value!;
 
     return Scaffold(
       appBar: AppBar(
@@ -40,7 +40,7 @@ class DetailView extends GetView<DetailController> {
                 onPressed: () => Get.toNamed(Routes.CART),
               ),
               Obx(() {
-                final count = controller.homeController.cartCount.value;
+                final count = controller.cartCount;
                 if (count == 0) return const SizedBox.shrink();
                 return Positioned(
                   right: 8,
@@ -90,7 +90,7 @@ class DetailView extends GetView<DetailController> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: Image.network(
-                  product['imageUrl'] as String? ?? '',
+                  product.imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Center(
                     child: Icon(
@@ -113,7 +113,7 @@ class DetailView extends GetView<DetailController> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    product['category'] as String? ?? 'Sneakers',
+                    product.category,
                     style: const TextStyle(
                       color: AppColors.primary,
                       fontSize: 12,
@@ -126,7 +126,7 @@ class DetailView extends GetView<DetailController> {
                     const Icon(Icons.star_rounded, size: 20, color: AppColors.accent),
                     const SizedBox(width: 4),
                     Text(
-                      '${product['rating'] ?? 4.8} / 5.0 (120+ ulasan)',
+                      '${product.rating} / 5.0 (${product.reviewCount} ulasan)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -139,7 +139,7 @@ class DetailView extends GetView<DetailController> {
             ),
             const SizedBox(height: 12),
             Text(
-              controller.productName,
+              product.name,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
@@ -149,7 +149,7 @@ class DetailView extends GetView<DetailController> {
             ),
             const SizedBox(height: 8),
             Text(
-              controller.formattedPrice,
+              product.formattedPrice,
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
@@ -224,7 +224,7 @@ class DetailView extends GetView<DetailController> {
             ),
             const SizedBox(height: 8),
             Text(
-              product['description'] as String? ?? '',
+              product.description,
               style: TextStyle(
                 fontSize: 13,
                 height: 1.6,

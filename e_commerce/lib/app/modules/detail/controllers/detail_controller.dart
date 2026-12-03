@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:e_commerce/app/core/theme/app_colors.dart';
+import 'package:e_commerce/app/data/models/product_model.dart';
+import 'package:e_commerce/app/modules/cart/controllers/cart_controller.dart';
 import 'package:e_commerce/app/modules/home/controllers/home_controller.dart';
 
 class DetailController extends GetxController {
-  late final Map<String, dynamic> product;
+  final product = Rx<ProductModel?>(null);
 
   final quantity = 1.obs;
   final selectedSize = 42.obs;
@@ -18,19 +20,29 @@ class DetailController extends GetxController {
     return Get.put(HomeController());
   }
 
-  String get productId => product['id'] as String;
-  String get productName => product['name'] as String;
-  String get formattedPrice => HomeController.formatRupiah(product['price'] as num);
-  bool get isFavorite => homeController.isFavorite(productId);
+  CartController get cartController {
+    if (Get.isRegistered<CartController>()) {
+      return Get.find<CartController>();
+    }
+    return Get.put(CartController());
+  }
+
+  int get cartCount => cartController.totalItemCount;
+
+  bool get isFavorite {
+    final current = product.value;
+    if (current == null) return false;
+    return homeController.isFavorite(current.id);
+  }
 
   @override
   void onInit() {
     super.onInit();
     final arguments = Get.arguments;
-    if (arguments is Map<String, dynamic>) {
-      product = arguments;
+    if (arguments is ProductModel) {
+      product.value = arguments;
     } else {
-      product = homeController.products.first;
+      product.value = homeController.products.first;
     }
   }
 
@@ -43,13 +55,15 @@ class DetailController extends GetxController {
   void selectSize(int size) => selectedSize.value = size;
 
   void toggleFavorite() {
-    homeController.toggleFavorite(productId);
-    final nowFavorite = homeController.isFavorite(productId);
+    final current = product.value;
+    if (current == null) return;
+    homeController.toggleFavorite(current.id);
+    final nowFavorite = homeController.isFavorite(current.id);
     Get.snackbar(
       nowFavorite ? 'Wishlist Ditambahkan' : 'Wishlist Dihapus',
       nowFavorite
-          ? '$productName disimpan ke favorit!'
-          : '$productName dihapus dari favorit.',
+          ? '${current.name} disimpan ke favorit!'
+          : '${current.name} dihapus dari favorit.',
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: nowFavorite ? AppColors.accent : AppColors.darkSurfaceCard,
       colorText: Colors.white,
@@ -60,10 +74,16 @@ class DetailController extends GetxController {
   }
 
   void addToCart() {
-    homeController.addToCart(product, quantity: quantity.value);
+    final current = product.value;
+    if (current == null) return;
+    cartController.addItem(
+      current,
+      quantity: quantity.value,
+      size: selectedSize.value.toString(),
+    );
     Get.snackbar(
       'Berhasil Ditambahkan',
-      '${quantity.value} item $productName (Size ${selectedSize.value}) berhasil masuk ke keranjang!',
+      '${quantity.value} item ${current.name} (Size ${selectedSize.value}) berhasil masuk ke keranjang!',
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AppColors.success,
       colorText: Colors.white,
