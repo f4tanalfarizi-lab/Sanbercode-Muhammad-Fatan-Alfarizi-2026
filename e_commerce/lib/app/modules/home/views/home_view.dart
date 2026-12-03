@@ -7,6 +7,8 @@ import 'package:e_commerce/app/data/local/storage_service.dart';
 import 'package:e_commerce/app/routes/app_pages.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/account_sheet.dart';
+import '../widgets/filter_sheet.dart';
+import '../widgets/quick_size_sheet.dart';
 import '../widgets/product_card_shimmer.dart';
 import 'components/product_card.dart';
 import 'components/promo_banner.dart';
@@ -143,16 +145,31 @@ class HomeView extends GetView<HomeController> {
               ),
               const SizedBox(height: 12),
               TextField(
+                controller: controller.searchController,
+                onChanged: controller.onSearchChanged,
+                textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: 'Cari sneakers favoritmu...',
                   prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: Container(
-                    margin: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(8),
+                  suffixIcon: Obx(
+                    () => Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (controller.searchQuery.value.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 20),
+                            onPressed: controller.clearSearch,
+                          ),
+                        IconButton(
+                          tooltip: 'Urutkan',
+                          icon: Icon(
+                            Icons.tune_rounded,
+                            color: controller.sortBy.value == 'default' ? null : AppColors.primary,
+                          ),
+                          onPressed: () => showFilterSheet(context, controller),
+                        ),
+                      ],
                     ),
-                    child: const Icon(Icons.tune_rounded, color: Colors.white, size: 18),
                   ),
                 ),
               ),
@@ -276,6 +293,36 @@ class HomeView extends GetView<HomeController> {
                 }
 
                 final items = controller.filteredProducts;
+                if (items.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        children: [
+                          const Icon(Icons.search_off_rounded, size: 56, color: AppColors.primary),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Sepatu Tidak Ditemukan',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Coba kata kunci lain atau reset pencarian.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: () {
+                              FocusScope.of(context).unfocus();
+                              controller.resetFilters();
+                            },
+                            child: const Text('Reset Pencarian & Filter'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
                 return GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -298,19 +345,7 @@ class HomeView extends GetView<HomeController> {
                         imageUrl: product.imageUrl,
                         isFavorite: isFav,
                         onTap: () => controller.openDetail(product),
-                        onAddToCart: () {
-                          controller.addToCart(product);
-                          Get.snackbar(
-                            'Ditambahkan',
-                            '${product.name} ditambahkan ke keranjang!',
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: AppColors.success,
-                            colorText: Colors.white,
-                            margin: const EdgeInsets.all(16),
-                            borderRadius: 12,
-                            duration: const Duration(seconds: 2),
-                          );
-                        },
+                        onAddToCart: () => showQuickSizeSheet(context, controller, product),
                         onToggleFavorite: () => controller.toggleFavorite(product.id),
                       );
                     });

@@ -16,6 +16,11 @@ class HomeController extends GetxController {
   final selectedCategory = 'Semua'.obs;
   final favoriteIds = <String>{}.obs;
 
+  final searchController = TextEditingController();
+  final searchQuery = ''.obs;
+  final appliedQuery = ''.obs;
+  final sortBy = 'default'.obs;
+
   final isLoading = false.obs;
   final errorMessage = ''.obs;
 
@@ -35,13 +40,58 @@ class HomeController extends GetxController {
 
   List<ProductModel> get filteredProducts {
     final category = selectedCategory.value;
-    if (category == 'Semua') return products.toList();
-    return products.where((p) => p.category == category).toList();
+    final query = appliedQuery.value.trim().toLowerCase();
+
+    final list = products.where((p) {
+      final matchCategory = category == 'Semua' || p.category == category;
+      final matchQuery =
+          query.isEmpty ||
+          p.name.toLowerCase().contains(query) ||
+          p.description.toLowerCase().contains(query);
+      return matchCategory && matchQuery;
+    }).toList();
+
+    switch (sortBy.value) {
+      case 'price_low':
+        list.sort((a, b) => a.price.compareTo(b.price));
+      case 'price_high':
+        list.sort((a, b) => b.price.compareTo(a.price));
+      case 'rating':
+        list.sort((a, b) => b.rating.compareTo(a.rating));
+    }
+    return list;
+  }
+
+  void onSearchChanged(String value) => searchQuery.value = value;
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery.value = '';
+    appliedQuery.value = '';
+  }
+
+  void setSortBy(String option) => sortBy.value = option;
+
+  void resetFilters() {
+    clearSearch();
+    selectedCategory.value = 'Semua';
+    sortBy.value = 'default';
+  }
+
+  @override
+  void onClose() {
+    searchController.dispose();
+    super.onClose();
   }
 
   @override
   void onInit() {
     super.onInit();
+    debounce<String>(
+      searchQuery,
+      (value) => appliedQuery.value = value,
+      time: const Duration(milliseconds: 300),
+    );
     favoriteIds.assignAll(_productRepository.getWishlist().map((e) => e.id));
     final cached = _productRepository.getCachedProducts();
     if (cached.isNotEmpty) {

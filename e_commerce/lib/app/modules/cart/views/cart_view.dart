@@ -101,17 +101,15 @@ class CartView extends GetView<CartController> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () => Get.back(),
-                    child: const Text('Mulai Belanja'),
-                  ),
+                  ElevatedButton(onPressed: () => Get.back(), child: const Text('Mulai Belanja')),
                 ],
               ),
             ),
           );
         }
 
-        return ListView.separated(
+        final selectedIds = controller.selectedItemIds.toSet();
+        final list = ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: controller.items.length,
           separatorBuilder: (context, index) => const SizedBox(height: 12),
@@ -122,22 +120,27 @@ class CartView extends GetView<CartController> {
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurfaceCard : Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                ),
+                border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
               ),
               child: Row(
                 children: [
+                  SizedBox(
+                    width: 28,
+                    child: Checkbox(
+                      value: selectedIds.contains(item.id),
+                      onChanged: (_) => controller.toggleSelectItem(item.id),
+                      activeColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
-                      width: 80,
-                      height: 80,
+                      width: 68,
+                      height: 68,
                       color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                      child: Image.network(
-                        item.product.imageUrl,
-                        fit: BoxFit.cover,
-                      ),
+                      child: Image.network(item.product.imageUrl, fit: BoxFit.cover),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -215,10 +218,7 @@ class CartView extends GetView<CartController> {
                               padding: const EdgeInsets.symmetric(horizontal: 8),
                               child: Text(
                                 '${item.quantity}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                ),
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                               ),
                             ),
                             InkWell(
@@ -252,6 +252,28 @@ class CartView extends GetView<CartController> {
             );
           },
         );
+
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Row(
+                children: [
+                  Checkbox(
+                    value: controller.isAllSelected,
+                    onChanged: controller.toggleSelectAll,
+                    activeColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                  ),
+                  Text('Pilih Semua (${controller.items.length})'),
+                  const Spacer(),
+                  Text('${controller.selectedItems.length} dipilih'),
+                ],
+              ),
+            ),
+            Expanded(child: list),
+          ],
+        );
       }),
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(16),
@@ -268,10 +290,8 @@ class CartView extends GetView<CartController> {
         ),
         child: SafeArea(
           child: Obx(() {
-            final labelColor =
-                isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-            final valueColor =
-                isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+            final labelColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+            final valueColor = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
             final shippingFree = controller.shippingFee == 0;
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -345,8 +365,12 @@ class CartView extends GetView<CartController> {
                 const SizedBox(height: 14),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.payment_rounded),
-                  label: const Text('Lanjut ke Pembayaran'),
-                  onPressed: controller.items.isEmpty
+                  label: Text(
+                    controller.selectedItems.isEmpty
+                        ? 'Pilih Item untuk Checkout'
+                        : 'Lanjut ke Pembayaran (${controller.selectedItemCount})',
+                  ),
+                  onPressed: controller.selectedItems.isEmpty
                       ? null
                       : () => Get.toNamed(Routes.CHECKOUT),
                 ),

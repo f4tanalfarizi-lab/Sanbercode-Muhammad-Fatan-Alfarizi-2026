@@ -44,11 +44,12 @@ class CheckoutController extends GetxController {
 
   CartController get cart => Get.find<CartController>();
 
-  int get itemCount => cart.totalItemCount;
+  int get itemCount => cart.selectedItemCount;
   int get subtotal => cart.subtotal;
   int get tax => cart.tax;
-  int get courierFee => cart.items.isEmpty ? 0 : courierOptions[selectedCourierIndex.value].cost;
-  int get promoDiscount => cart.items.isEmpty ? 0 : discountAmount.value;
+  int get courierFee =>
+      cart.selectedItems.isEmpty ? 0 : courierOptions[selectedCourierIndex.value].cost;
+  int get promoDiscount => cart.selectedItems.isEmpty ? 0 : discountAmount.value;
   int get grandTotal {
     final total = subtotal + tax + courierFee - promoDiscount;
     return total < 0 ? 0 : total;
@@ -133,10 +134,10 @@ class CheckoutController extends GetxController {
   Future<void> placeOrder() async {
     final form = formKey.currentState;
     if (form != null && !form.validate()) return;
-    if (cart.items.isEmpty) {
+    if (cart.selectedItems.isEmpty) {
       Get.snackbar(
-        'Keranjang Kosong',
-        'Tambahkan sepatu ke keranjang sebelum memesan.',
+        'Belum Ada Item Dipilih',
+        'Pilih sepatu di keranjang sebelum memesan.',
         snackPosition: SnackPosition.TOP,
         margin: const EdgeInsets.all(16),
       );
@@ -155,7 +156,7 @@ class CheckoutController extends GetxController {
         shippingAddress: addressController.text.trim(),
         courier: courierOptions[selectedCourierIndex.value].name,
         paymentMethod: paymentMethods[selectedPaymentMethod.value],
-        items: cart.items
+        items: cart.selectedItems
             .map(
               (item) => OrderItemModel(
                 productId: item.product.id,
@@ -182,7 +183,7 @@ class CheckoutController extends GetxController {
           .set(order.toMap())
           .timeout(const Duration(seconds: 15));
 
-      await cart.clearCartAsync();
+      await cart.removeSelectedItemsAsync();
 
       Get.offNamed(Routes.ORDERS);
       Get.snackbar(

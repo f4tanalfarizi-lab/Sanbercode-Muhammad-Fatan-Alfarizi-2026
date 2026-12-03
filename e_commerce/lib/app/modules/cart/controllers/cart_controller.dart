@@ -18,12 +18,43 @@ class CartController extends GetxController {
 
   int get totalItemCount => items.fold<int>(0, (sum, item) => sum + item.quantity);
 
-  int get subtotal => items.fold<int>(0, (sum, item) => sum + item.subtotal);
+  final selectedItemIds = <String>{}.obs;
+
+  List<CartItemModel> get selectedItems =>
+      items.where((item) => selectedItemIds.contains(item.id)).toList();
+
+  bool get isAllSelected => items.isNotEmpty && selectedItems.length == items.length;
+
+  int get selectedItemCount => selectedItems.fold<int>(0, (sum, item) => sum + item.quantity);
+
+  int get subtotal => selectedItems.fold<int>(0, (sum, item) => sum + item.subtotal);
+
+  void toggleSelectItem(String id) {
+    if (selectedItemIds.contains(id)) {
+      selectedItemIds.remove(id);
+    } else {
+      selectedItemIds.add(id);
+    }
+  }
+
+  void toggleSelectAll(bool? selectAll) {
+    if (selectAll == true) {
+      selectedItemIds.assignAll(items.map((item) => item.id));
+    } else {
+      selectedItemIds.clear();
+    }
+  }
+
+  Future<void> removeSelectedItemsAsync() async {
+    for (final id in selectedItemIds.toList()) {
+      await removeItem(id);
+    }
+  }
 
   int get tax => (subtotal * taxRate).round();
 
   int get shippingFee {
-    if (items.isEmpty) return 0;
+    if (selectedItems.isEmpty) return 0;
     return subtotal >= freeShippingThreshold ? 0 : flatShippingFee;
   }
 
@@ -45,6 +76,7 @@ class CartController extends GetxController {
     final saved = _localDataSource.getCartItems();
     if (saved.isNotEmpty) {
       items.assignAll(saved);
+      toggleSelectAll(true);
     }
   }
 
@@ -60,6 +92,7 @@ class CartController extends GetxController {
       saved = CartItemModel(id: id, product: product, selectedSize: size, quantity: quantity);
       items.add(saved);
     }
+    selectedItemIds.add(id);
     await _localDataSource.saveCartItem(saved);
   }
 
@@ -90,11 +123,13 @@ class CartController extends GetxController {
 
   Future<void> removeItem(String id) async {
     items.removeWhere((item) => item.id == id);
+    selectedItemIds.remove(id);
     await _localDataSource.removeCartItem(id);
   }
 
   Future<void> clearCartAsync() async {
     items.clear();
+    selectedItemIds.clear();
     await _localDataSource.clearCart();
   }
 
