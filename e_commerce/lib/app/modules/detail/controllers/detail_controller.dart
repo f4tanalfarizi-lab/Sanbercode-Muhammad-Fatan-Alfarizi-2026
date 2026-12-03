@@ -49,10 +49,10 @@ class DetailController extends GetxController {
 
   void selectSize(int size) => selectedSize.value = size;
 
-  void toggleFavorite() {
+  Future<void> toggleFavorite() async {
     final current = product.value;
     if (current == null) return;
-    homeController.toggleFavorite(current.id);
+    await homeController.toggleFavorite(current.id);
     final nowFavorite = homeController.isFavorite(current.id);
     Get.snackbar(
       nowFavorite ? 'Wishlist Ditambahkan' : 'Wishlist Dihapus',

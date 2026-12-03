@@ -19,6 +19,15 @@ class WishlistView extends GetView<WishlistController> {
         ),
         title: Obx(() => Text('Wishlist Favorit (${controller.totalCount})')),
         actions: [
+          Obx(
+            () => controller.wishlist.isEmpty
+                ? const SizedBox.shrink()
+                : IconButton(
+                    tooltip: 'Kosongkan Wishlist',
+                    icon: const Icon(Icons.delete_sweep_outlined, color: AppColors.error),
+                    onPressed: controller.clearWishlist,
+                  ),
+          ),
           Stack(
             alignment: Alignment.center,
             children: [
@@ -35,14 +44,8 @@ class WishlistView extends GetView<WishlistController> {
                   top: 8,
                   child: Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.error,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
+                    decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                     child: Text(
                       '$count',
                       style: const TextStyle(
@@ -61,7 +64,7 @@ class WishlistView extends GetView<WishlistController> {
         ],
       ),
       body: Obx(() {
-        final items = controller.wishlistItems;
+        final items = controller.wishlist;
         if (items.isEmpty) {
           return Center(
             child: Padding(
@@ -93,10 +96,7 @@ class WishlistView extends GetView<WishlistController> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () => Get.back(),
-                    child: const Text('Jelajahi Sepatu'),
-                  ),
+                  ElevatedButton(onPressed: () => Get.back(), child: const Text('Jelajahi Sepatu')),
                 ],
               ),
             ),
@@ -114,9 +114,7 @@ class WishlistView extends GetView<WishlistController> {
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurfaceCard : Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                ),
+                border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
               ),
               child: Row(
                 children: [
@@ -126,10 +124,7 @@ class WishlistView extends GetView<WishlistController> {
                       width: 85,
                       height: 85,
                       color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                      child: Image.network(
-                        item.imageUrl,
-                        fit: BoxFit.cover,
-                      ),
+                      child: Image.network(item.imageUrl, fit: BoxFit.cover),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -152,7 +147,9 @@ class WishlistView extends GetView<WishlistController> {
                           item.category,
                           style: TextStyle(
                             fontSize: 11,
-                            color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.lightTextSecondary,
                           ),
                         ),
                         const SizedBox(height: 6),

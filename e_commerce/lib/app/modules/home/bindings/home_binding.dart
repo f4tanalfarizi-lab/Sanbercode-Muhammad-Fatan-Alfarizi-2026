@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../../core/network/dio_client.dart';
+import '../../../data/local/product_local_datasource.dart';
 import '../../../data/remote/product_remote_datasource.dart';
 import '../../../data/repository/product_repository.dart';
 import '../../cart/controllers/cart_controller.dart';
@@ -12,9 +13,13 @@ class HomeBinding extends Bindings {
     Get.lazyPut<DioClient>(() => DioClient());
 
     Get.lazyPut<ProductRemoteDataSource>(() => ProductRemoteDataSourceImpl(Get.find<DioClient>()));
+    Get.lazyPut<ProductLocalDataSource>(() => ProductLocalDataSourceImpl());
 
     Get.lazyPut<ProductRepository>(
-      () => ProductRepositoryImpl(Get.find<ProductRemoteDataSource>()),
+      () => ProductRepositoryImpl(
+        Get.find<ProductRemoteDataSource>(),
+        Get.find<ProductLocalDataSource>(),
+      ),
     );
 
     if (!Get.isRegistered<CartController>()) {

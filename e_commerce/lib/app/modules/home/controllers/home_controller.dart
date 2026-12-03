@@ -42,6 +42,11 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    favoriteIds.assignAll(_productRepository.getWishlist().map((e) => e.id));
+    final cached = _productRepository.getCachedProducts();
+    if (cached.isNotEmpty) {
+      products.assignAll(cached);
+    }
     fetchProducts();
   }
 
@@ -71,11 +76,16 @@ class HomeController extends GetxController {
           );
         }
       case Failure(error: final error):
-        errorMessage.value = error;
+        if (products.isEmpty) {
+          final cached = _productRepository.getCachedProducts();
+          if (cached.isNotEmpty) {
+            products.assignAll(cached);
+          }
+        }
         if (products.isNotEmpty) {
           Get.snackbar(
             'Mode Offline',
-            'Koneksi ke server terputus. Menampilkan data katalog yang sudah ada.',
+            'Koneksi ke server terputus. Menampilkan data katalog yang tersimpan di perangkat.',
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFFEF4444),
             colorText: Colors.white,
@@ -84,6 +94,8 @@ class HomeController extends GetxController {
             duration: const Duration(seconds: 3),
             icon: const Icon(Icons.cloud_off_rounded, color: Colors.white),
           );
+        } else {
+          errorMessage.value = error;
         }
     }
 
@@ -96,11 +108,17 @@ class HomeController extends GetxController {
 
   bool isFavorite(String productId) => favoriteIds.contains(productId);
 
-  void toggleFavorite(String productId) {
-    if (favoriteIds.contains(productId)) {
-      favoriteIds.remove(productId);
-    } else {
+  Future<void> toggleFavorite(String productId) async {
+    final product =
+        products.firstWhereOrNull((p) => p.id == productId) ??
+        _productRepository.getWishlist().firstWhereOrNull((p) => p.id == productId);
+    if (product == null) return;
+
+    final nowFavorite = await _productRepository.toggleWishlist(product);
+    if (nowFavorite) {
       favoriteIds.add(productId);
+    } else {
+      favoriteIds.remove(productId);
     }
   }
 

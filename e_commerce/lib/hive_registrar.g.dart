@@ -1,0 +1,15 @@
+
+import 'package:hive_ce/hive_ce.dart';
+import 'package:e_commerce/app/data/models/product_model.dart';
+
+extension HiveRegistrar on HiveInterface {
+  void registerAdapters() {
+    registerAdapter(ProductModelAdapter());
+  }
+}
+
+extension IsolatedHiveRegistrar on IsolatedHiveInterface {
+  void registerAdapters() {
+    registerAdapter(ProductModelAdapter());
+  }
+}
