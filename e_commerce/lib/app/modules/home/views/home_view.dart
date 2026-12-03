@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:e_commerce/app/core/theme/app_colors.dart';
+import 'package:e_commerce/app/data/local/storage_service.dart';
 import 'package:e_commerce/app/routes/app_pages.dart';
 import '../controllers/home_controller.dart';
+import '../widgets/product_card_shimmer.dart';
 import 'components/product_card.dart';
 import 'components/promo_banner.dart';
 
@@ -63,10 +65,10 @@ class HomeView extends GetView<HomeController> {
               color: isDark ? AppColors.accent : AppColors.lightTextPrimary,
             ),
             onPressed: () {
-              if (Get.isDarkMode) {
-                Get.changeThemeMode(ThemeMode.light);
+              if (Get.isRegistered<StorageService>()) {
+                Get.find<StorageService>().toggleTheme();
               } else {
-                Get.changeThemeMode(ThemeMode.dark);
+                Get.changeThemeMode(Get.isDarkMode ? ThemeMode.light : ThemeMode.dark);
               }
             },
           ),
@@ -203,18 +205,7 @@ class HomeView extends GetView<HomeController> {
               const SizedBox(height: 12),
               Obx(() {
                 if (controller.isLoading.value && controller.products.isEmpty) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(48),
-                      child: Column(
-                        children: [
-                          CircularProgressIndicator(color: AppColors.primary),
-                          SizedBox(height: 16),
-                          Text('Memuat katalog sneakers dari server...'),
-                        ],
-                      ),
-                    ),
-                  );
+                  return const ProductGridShimmer(itemCount: 4);
                 }
 
                 if (controller.errorMessage.value.isNotEmpty && controller.products.isEmpty) {
