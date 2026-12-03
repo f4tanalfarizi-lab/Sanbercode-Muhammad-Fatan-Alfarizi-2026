@@ -20,6 +20,10 @@ class LoginController extends GetxController {
     super.onInit();
     emailController = TextEditingController();
     passwordController = TextEditingController();
+
+    if (Get.isRegistered<AuthService>() && AuthService.to.isLoggedIn.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => Get.offAllNamed(Routes.HOME));
+    }
   }
 
   @override
@@ -74,31 +78,40 @@ class LoginController extends GetxController {
     if (form != null && !form.validate()) return;
 
     isLoading.value = true;
-    await Future.delayed(const Duration(milliseconds: 900));
-    isLoading.value = false;
+    try {
+      await AuthService.to.login(emailController.text, passwordController.text);
 
-    Get.snackbar(
-      'Berhasil Masuk',
-      'Selamat datang kembali di KicksStore!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.success,
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-      duration: const Duration(seconds: 2),
-    );
-
-    String? returnRoute;
-    if (Get.isRegistered<AuthService>()) {
-      await AuthService.to.login(emailController.text);
-      returnRoute = AuthService.to.redirectRoute;
+      final returnRoute = AuthService.to.redirectRoute;
       AuthService.to.redirectRoute = null;
-    }
 
-    if (returnRoute != null && returnRoute.isNotEmpty) {
-      Get.offNamed(returnRoute);
-    } else {
-      Get.offAllNamed(Routes.HOME);
+      Get.snackbar(
+        'Berhasil Masuk',
+        'Selamat datang kembali di KicksStore!',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.success,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+        duration: const Duration(seconds: 2),
+      );
+
+      if (returnRoute != null && returnRoute.isNotEmpty) {
+        Get.offNamed(returnRoute);
+      } else {
+        Get.offAllNamed(Routes.HOME);
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Gagal Masuk',
+        AuthService.mapFirebaseAuthError(e),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.error,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+    } finally {
+      isLoading.value = false;
     }
   }
 }

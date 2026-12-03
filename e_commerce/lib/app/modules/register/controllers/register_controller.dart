@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:e_commerce/app/core/services/auth_service.dart';
 import 'package:e_commerce/app/core/theme/app_colors.dart';
+import 'package:e_commerce/app/modules/login/controllers/login_controller.dart';
+import 'package:e_commerce/app/routes/app_pages.dart';
 
 class RegisterController extends GetxController {
   final formKey = GlobalKey<FormState>();
@@ -86,19 +89,50 @@ class RegisterController extends GetxController {
     if (form != null && !form.validate()) return;
 
     isLoading.value = true;
-    await Future.delayed(const Duration(milliseconds: 1000));
-    isLoading.value = false;
+    try {
+      final email = emailController.text.trim();
+      await AuthService.to.register(email, passwordController.text, name: nameController.text);
 
-    Get.snackbar(
-      'Pendaftaran Berhasil',
-      'Akunmu berhasil didaftarkan. Silakan masuk menggunakan email dan password baru.',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.success,
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-      duration: const Duration(seconds: 3),
-    );
-    Get.back();
+      final returnRoute = AuthService.to.redirectRoute;
+      AuthService.to.redirectRoute = null;
+
+      if (returnRoute != null && returnRoute.isNotEmpty) {
+        Get.until(
+          (route) =>
+              route.isFirst ||
+              (route.settings.name != Routes.LOGIN && route.settings.name != Routes.REGISTER),
+        );
+        Get.toNamed(returnRoute);
+      } else {
+        await AuthService.to.logout();
+        if (Get.isRegistered<LoginController>()) {
+          Get.find<LoginController>().emailController.text = email;
+        }
+        Get.back();
+      }
+
+      Get.snackbar(
+        'Pendaftaran Berhasil',
+        'Akunmu berhasil didaftarkan di KicksStore.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.success,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+        duration: const Duration(seconds: 3),
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Gagal Mendaftar',
+        AuthService.mapFirebaseAuthError(e),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.error,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

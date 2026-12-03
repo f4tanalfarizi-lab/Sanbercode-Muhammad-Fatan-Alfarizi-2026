@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:e_commerce/app/core/services/auth_service.dart';
 import 'package:e_commerce/app/core/theme/app_colors.dart';
 import 'package:e_commerce/app/data/local/storage_service.dart';
 import 'package:e_commerce/app/routes/app_pages.dart';
 import '../controllers/home_controller.dart';
+import '../widgets/account_sheet.dart';
 import '../widgets/product_card_shimmer.dart';
 import 'components/product_card.dart';
 import 'components/promo_banner.dart';
@@ -49,14 +51,9 @@ class HomeView extends GetView<HomeController> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Wishlist Favorit',
-            icon: const Icon(Icons.favorite_border_rounded),
-            onPressed: () => Get.toNamed(Routes.WISHLIST),
-          ),
-          IconButton(
-            tooltip: 'Riwayat Pesanan',
-            icon: const Icon(Icons.receipt_long_outlined),
-            onPressed: () => Get.toNamed(Routes.ORDERS),
+            tooltip: 'Akun Saya',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: openAccount,
           ),
           IconButton(
             tooltip: 'Ganti Tema',
@@ -107,6 +104,22 @@ class HomeView extends GetView<HomeController> {
           const SizedBox(width: 8),
         ],
       ),
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: 0,
+        selectedItemColor: AppColors.primary,
+        onTap: (index) {
+          if (index == 1) Get.toNamed(Routes.WISHLIST);
+          if (index == 2) Get.toNamed(Routes.ORDERS);
+          if (index == 3) openAccount();
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Beranda'),
+          BottomNavigationBarItem(icon: Icon(Icons.favorite_border_rounded), label: 'Wishlist'),
+          BottomNavigationBarItem(icon: Icon(Icons.receipt_long_outlined), label: 'Pesanan'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline_rounded), label: 'Akun'),
+        ],
+      ),
       body: RefreshIndicator(
         color: AppColors.primary,
         onRefresh: controller.fetchProducts,
@@ -116,6 +129,19 @@ class HomeView extends GetView<HomeController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Obx(
+                () => Text(
+                  AuthService.to.isLoggedIn.value
+                      ? 'Halo, ${AuthService.to.displayName}! 👋'
+                      : 'Halo, Sneakerhead! 👋',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               TextField(
                 decoration: InputDecoration(
                   hintText: 'Cari sneakers favoritmu...',
