@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../core/middleware/auth_middleware.dart';
 import '../modules/cart/bindings/cart_binding.dart';
 import '../modules/cart/views/cart_view.dart';
 import '../modules/checkout/bindings/checkout_binding.dart';
@@ -25,45 +26,18 @@ class AppPages {
   static const INITIAL = Routes.HOME;
 
   static final routes = [
-    GetPage(
-      name: _Paths.HOME,
-      page: () => const HomeView(),
-      binding: HomeBinding(),
-    ),
-    GetPage(
-      name: _Paths.DETAIL,
-      page: () => const DetailView(),
-      binding: DetailBinding(),
-    ),
-    GetPage(
-      name: _Paths.CART,
-      page: () => const CartView(),
-      binding: CartBinding(),
-    ),
-    GetPage(
-      name: _Paths.WISHLIST,
-      page: () => const WishlistView(),
-      binding: WishlistBinding(),
-    ),
+    GetPage(name: _Paths.HOME, page: () => const HomeView(), binding: HomeBinding()),
+    GetPage(name: _Paths.DETAIL, page: () => const DetailView(), binding: DetailBinding()),
+    GetPage(name: _Paths.CART, page: () => const CartView(), binding: CartBinding()),
+    GetPage(name: _Paths.WISHLIST, page: () => const WishlistView(), binding: WishlistBinding()),
     GetPage(
       name: _Paths.CHECKOUT,
       page: () => const CheckoutView(),
       binding: CheckoutBinding(),
+      middlewares: [AuthMiddleware()],
     ),
-    GetPage(
-      name: _Paths.LOGIN,
-      page: () => const LoginView(),
-      binding: LoginBinding(),
-    ),
-    GetPage(
-      name: _Paths.REGISTER,
-      page: () => const RegisterView(),
-      binding: RegisterBinding(),
-    ),
-    GetPage(
-      name: _Paths.ORDERS,
-      page: () => const OrdersView(),
-      binding: OrdersBinding(),
-    ),
+    GetPage(name: _Paths.LOGIN, page: () => const LoginView(), binding: LoginBinding()),
+    GetPage(name: _Paths.REGISTER, page: () => const RegisterView(), binding: RegisterBinding()),
+    GetPage(name: _Paths.ORDERS, page: () => const OrdersView(), binding: OrdersBinding()),
   ];
 }

@@ -1,9 +1,21 @@
+import 'package:hive_ce/hive.dart';
+
 import 'product_model.dart';
 
+part 'cart_item_model.g.dart';
+
+@HiveType(typeId: 1)
 class CartItemModel {
+  @HiveField(0)
   final String id;
+
+  @HiveField(1)
   final ProductModel product;
+
+  @HiveField(2)
   final String selectedSize;
+
+  @HiveField(3)
   int quantity;
 
   CartItemModel({
@@ -19,12 +31,7 @@ class CartItemModel {
 
   String get formattedSubtotal => ProductModel.formatRupiah(subtotal);
 
-  CartItemModel copyWith({
-    String? id,
-    ProductModel? product,
-    String? selectedSize,
-    int? quantity,
-  }) {
+  CartItemModel copyWith({String? id, ProductModel? product, String? selectedSize, int? quantity}) {
     return CartItemModel(
       id: id ?? this.id,
       product: product ?? this.product,
@@ -36,9 +43,7 @@ class CartItemModel {
   factory CartItemModel.fromMap(Map<String, dynamic> map) {
     return CartItemModel(
       id: (map['id'] ?? '').toString(),
-      product: ProductModel.fromMap(
-        Map<String, dynamic>.from(map['product'] as Map),
-      ),
+      product: ProductModel.fromMap(Map<String, dynamic>.from(map['product'] as Map)),
       selectedSize: (map['selectedSize'] ?? '42').toString(),
       quantity: (map['quantity'] as num?)?.toInt() ?? 1,
     );

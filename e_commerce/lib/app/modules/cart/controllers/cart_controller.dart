@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import 'package:e_commerce/app/data/local/cart_local_datasource.dart';
 import 'package:e_commerce/app/data/models/cart_item_model.dart';
 import 'package:e_commerce/app/data/models/product_model.dart';
 
@@ -7,6 +8,11 @@ class CartController extends GetxController {
   static const double taxRate = 0.11;
   static const int freeShippingThreshold = 2000000;
   static const int flatShippingFee = 25000;
+
+  final CartLocalDataSource _localDataSource;
+
+  CartController({CartLocalDataSource? localDataSource})
+    : _localDataSource = localDataSource ?? CartLocalDataSourceImpl();
 
   final items = <CartItemModel>[].obs;
 
@@ -29,47 +35,70 @@ class CartController extends GetxController {
       shippingFee == 0 ? 'Gratis' : ProductModel.formatRupiah(shippingFee);
   String get formattedTotalAmount => ProductModel.formatRupiah(totalAmount);
 
-  void addItem(ProductModel product, {int quantity = 1, String size = '42'}) {
-    final id = CartItemModel.buildId(product.id, size);
-    final index = items.indexWhere((item) => item.id == id);
-    if (index >= 0) {
-      final existing = items[index];
-      items[index] = existing.copyWith(quantity: existing.quantity + quantity);
-    } else {
-      items.add(
-        CartItemModel(
-          id: id,
-          product: product,
-          selectedSize: size,
-          quantity: quantity,
-        ),
-      );
+  @override
+  void onInit() {
+    super.onInit();
+    _loadCartFromStorage();
+  }
+
+  void _loadCartFromStorage() {
+    final saved = _localDataSource.getCartItems();
+    if (saved.isNotEmpty) {
+      items.assignAll(saved);
     }
   }
 
-  void increaseQuantity(String id) {
+  Future<void> addItemAsync(ProductModel product, {int quantity = 1, String size = '42'}) async {
+    final id = CartItemModel.buildId(product.id, size);
     final index = items.indexWhere((item) => item.id == id);
-    if (index < 0) return;
-    final existing = items[index];
-    items[index] = existing.copyWith(quantity: existing.quantity + 1);
+    late final CartItemModel saved;
+    if (index >= 0) {
+      final existing = items[index];
+      saved = existing.copyWith(quantity: existing.quantity + quantity);
+      items[index] = saved;
+    } else {
+      saved = CartItemModel(id: id, product: product, selectedSize: size, quantity: quantity);
+      items.add(saved);
+    }
+    await _localDataSource.saveCartItem(saved);
   }
 
-  void decreaseQuantity(String id) {
+  void addItem(ProductModel product, {int quantity = 1, String size = '42'}) {
+    addItemAsync(product, quantity: quantity, size: size);
+  }
+
+  Future<void> increaseQuantity(String id) async {
+    final index = items.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    final updated = items[index].copyWith(quantity: items[index].quantity + 1);
+    items[index] = updated;
+    await _localDataSource.saveCartItem(updated);
+  }
+
+  Future<void> decreaseQuantity(String id) async {
     final index = items.indexWhere((item) => item.id == id);
     if (index < 0) return;
     final existing = items[index];
     if (existing.quantity <= 1) {
-      items.removeAt(index);
-    } else {
-      items[index] = existing.copyWith(quantity: existing.quantity - 1);
+      await removeItem(id);
+      return;
     }
+    final updated = existing.copyWith(quantity: existing.quantity - 1);
+    items[index] = updated;
+    await _localDataSource.saveCartItem(updated);
   }
 
-  void removeItem(String id) {
+  Future<void> removeItem(String id) async {
     items.removeWhere((item) => item.id == id);
+    await _localDataSource.removeCartItem(id);
+  }
+
+  Future<void> clearCartAsync() async {
+    items.clear();
+    await _localDataSource.clearCart();
   }
 
   void clearCart() {
-    items.clear();
+    clearCartAsync();
   }
 }
