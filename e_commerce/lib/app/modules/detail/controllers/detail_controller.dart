@@ -13,12 +13,7 @@ class DetailController extends GetxController {
   final selectedSize = 42.obs;
   final List<int> sizes = const [39, 40, 41, 42, 43, 44];
 
-  HomeController get homeController {
-    if (Get.isRegistered<HomeController>()) {
-      return Get.find<HomeController>();
-    }
-    return Get.put(HomeController());
-  }
+  HomeController get homeController => Get.find<HomeController>();
 
   CartController get cartController {
     if (Get.isRegistered<CartController>()) {
@@ -42,7 +37,7 @@ class DetailController extends GetxController {
     if (arguments is ProductModel) {
       product.value = arguments;
     } else {
-      product.value = homeController.products.first;
+      product.value = homeController.products.firstOrNull;
     }
   }
 
@@ -76,11 +71,7 @@ class DetailController extends GetxController {
   void addToCart() {
     final current = product.value;
     if (current == null) return;
-    cartController.addItem(
-      current,
-      quantity: quantity.value,
-      size: selectedSize.value.toString(),
-    );
+    cartController.addItem(current, quantity: quantity.value, size: selectedSize.value.toString());
     Get.snackbar(
       'Berhasil Ditambahkan',
       '${quantity.value} item ${current.name} (Size ${selectedSize.value}) berhasil masuk ke keranjang!',

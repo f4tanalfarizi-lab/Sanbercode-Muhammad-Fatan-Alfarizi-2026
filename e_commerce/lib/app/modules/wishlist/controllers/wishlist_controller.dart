@@ -7,12 +7,7 @@ import 'package:e_commerce/app/modules/cart/controllers/cart_controller.dart';
 import 'package:e_commerce/app/modules/home/controllers/home_controller.dart';
 
 class WishlistController extends GetxController {
-  HomeController get homeController {
-    if (Get.isRegistered<HomeController>()) {
-      return Get.find<HomeController>();
-    }
-    return Get.put(HomeController());
-  }
+  HomeController get homeController => Get.find<HomeController>();
 
   CartController get cartController {
     if (Get.isRegistered<CartController>()) {
@@ -21,9 +16,8 @@ class WishlistController extends GetxController {
     return Get.put(CartController());
   }
 
-  List<ProductModel> get wishlistItems => homeController.products
-      .where((p) => homeController.favoriteIds.contains(p.id))
-      .toList();
+  List<ProductModel> get wishlistItems =>
+      homeController.products.where((p) => homeController.favoriteIds.contains(p.id)).toList();
 
   int get totalCount => wishlistItems.length;
 

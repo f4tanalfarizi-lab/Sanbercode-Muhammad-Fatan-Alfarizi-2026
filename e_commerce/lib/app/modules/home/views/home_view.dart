@@ -24,11 +24,7 @@ class HomeView extends GetView<HomeController> {
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
-                Icons.directions_run_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
+              child: const Icon(Icons.directions_run_rounded, color: Colors.white, size: 20),
             ),
             const SizedBox(width: 10),
             RichText(
@@ -90,14 +86,8 @@ class HomeView extends GetView<HomeController> {
                   top: 8,
                   child: Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.error,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
+                    decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                     child: Text(
                       '$count',
                       style: const TextStyle(
@@ -115,147 +105,204 @@ class HomeView extends GetView<HomeController> {
           const SizedBox(width: 8),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              decoration: InputDecoration(
-                hintText: 'Cari sneakers favoritmu...',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.tune_rounded,
-                    color: Colors.white,
-                    size: 18,
+      body: RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: controller.fetchProducts,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                decoration: InputDecoration(
+                  hintText: 'Cari sneakers favoritmu...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: Container(
+                    margin: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.tune_rounded, color: Colors.white, size: 18),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            const PromoBanner(),
-            const SizedBox(height: 20),
-            SizedBox(
-              height: 38,
-              child: Obx(
-                () => ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: controller.categories.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final category = controller.categories[index];
-                    final isSelected = controller.selectedCategory.value == category;
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => controller.changeCategory(category),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.primary
-                              : (isDark ? AppColors.darkSurfaceCard : Colors.white),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
+              const SizedBox(height: 16),
+              const PromoBanner(),
+              const SizedBox(height: 20),
+              SizedBox(
+                height: 38,
+                child: Obx(
+                  () => ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: controller.categories.length,
+                    separatorBuilder: (context, index) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final category = controller.categories[index];
+                      final isSelected = controller.selectedCategory.value == category;
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => controller.changeCategory(category),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
                             color: isSelected
                                 ? AppColors.primary
-                                : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            category,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                : (isDark ? AppColors.darkSurfaceCard : Colors.white),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
                               color: isSelected
-                                  ? Colors.white
-                                  : (isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.lightTextSecondary),
+                                  ? AppColors.primary
+                                  : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              category,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                color: isSelected
+                                    ? Colors.white
+                                    : (isDark
+                                          ? AppColors.darkTextSecondary
+                                          : AppColors.lightTextSecondary),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Katalog Sneakers',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                  ),
-                ),
-                Obx(
-                  () => Text(
-                    '${controller.filteredProducts.length} Produk',
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Katalog Sneakers',
                     style: TextStyle(
-                      fontSize: 13,
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Obx(() {
-              final items = controller.filteredProducts;
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: items.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.68,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                ),
-                itemBuilder: (context, index) {
-                  final product = items[index];
-                  return Obx(() {
-                    final isFav = controller.isFavorite(product.id);
-                    return ProductCard(
-                      title: product.name,
-                      category: product.category,
-                      price: product.formattedPrice,
-                      rating: product.rating,
-                      imageUrl: product.imageUrl,
-                      isFavorite: isFav,
-                      onTap: () => controller.openDetail(product),
-                      onAddToCart: () {
-                        controller.addToCart(product);
-                        Get.snackbar(
-                          'Ditambahkan',
-                          '${product.name} ditambahkan ke keranjang!',
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: AppColors.success,
-                          colorText: Colors.white,
-                          margin: const EdgeInsets.all(16),
-                          borderRadius: 12,
-                          duration: const Duration(seconds: 2),
-                        );
-                      },
-                      onToggleFavorite: () => controller.toggleFavorite(product.id),
-                    );
-                  });
-                },
-              );
-            }),
-            const SizedBox(height: 24),
-          ],
+                  Obx(
+                    () => Text(
+                      '${controller.filteredProducts.length} Produk',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Obx(() {
+                if (controller.isLoading.value && controller.products.isEmpty) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(48),
+                      child: Column(
+                        children: [
+                          CircularProgressIndicator(color: AppColors.primary),
+                          SizedBox(height: 16),
+                          Text('Memuat katalog sneakers dari server...'),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                if (controller.errorMessage.value.isNotEmpty && controller.products.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        children: [
+                          const Icon(Icons.wifi_off_rounded, size: 56, color: AppColors.error),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Gagal Memuat Produk',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.lightTextPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            controller.errorMessage.value,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.lightTextSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: controller.fetchProducts,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text('Coba Lagi'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                final items = controller.filteredProducts;
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: items.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.68,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemBuilder: (context, index) {
+                    final product = items[index];
+                    return Obx(() {
+                      final isFav = controller.isFavorite(product.id);
+                      return ProductCard(
+                        title: product.name,
+                        category: product.category,
+                        price: product.formattedPrice,
+                        rating: product.rating,
+                        imageUrl: product.imageUrl,
+                        isFavorite: isFav,
+                        onTap: () => controller.openDetail(product),
+                        onAddToCart: () {
+                          controller.addToCart(product);
+                          Get.snackbar(
+                            'Ditambahkan',
+                            '${product.name} ditambahkan ke keranjang!',
+                            snackPosition: SnackPosition.BOTTOM,
+                            backgroundColor: AppColors.success,
+                            colorText: Colors.white,
+                            margin: const EdgeInsets.all(16),
+                            borderRadius: 12,
+                            duration: const Duration(seconds: 2),
+                          );
+                        },
+                        onToggleFavorite: () => controller.toggleFavorite(product.id),
+                      );
+                    });
+                  },
+                );
+              }),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

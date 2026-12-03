@@ -10,7 +10,13 @@ class DetailView extends GetView<DetailController> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final product = controller.product.value!;
+    final product = controller.product.value;
+    if (product == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Detail Produk')),
+        body: const Center(child: Text('Produk tidak ditemukan')),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -23,9 +29,7 @@ class DetailView extends GetView<DetailController> {
           Obx(
             () => IconButton(
               icon: Icon(
-                controller.isFavorite
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
+                controller.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: controller.isFavorite ? AppColors.error : null,
               ),
               onPressed: controller.toggleFavorite,
@@ -47,14 +51,8 @@ class DetailView extends GetView<DetailController> {
                   top: 8,
                   child: Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.error,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
+                    decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                     child: Text(
                       '$count',
                       style: const TextStyle(
@@ -83,9 +81,7 @@ class DetailView extends GetView<DetailController> {
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurfaceCard : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                ),
+                border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
@@ -202,8 +198,8 @@ class DetailView extends GetView<DetailController> {
                               color: isSelected
                                   ? Colors.white
                                   : (isDark
-                                      ? AppColors.darkTextPrimary
-                                      : AppColors.lightTextPrimary),
+                                        ? AppColors.darkTextPrimary
+                                        : AppColors.lightTextPrimary),
                             ),
                           ),
                         ),
@@ -268,7 +264,9 @@ class DetailView extends GetView<DetailController> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                              color: isDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.lightTextPrimary,
                             ),
                           ),
                         ),
